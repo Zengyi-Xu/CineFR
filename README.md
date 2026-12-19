@@ -36,6 +36,63 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\setup_web.ps1
 
 完整手动部署、参数覆盖、扩展安装截图级文字步骤与排错方法见 **[低配显卡与一键部署指南](低配显卡与一键部署.md)**。
 
+
+<details>
+<summary>纯手动安装（不用一键脚本，按电脑档位手动安装对应模型，点击展开）</summary>
+
+如果是朋友直接发你的 zip 压缩包，解压后进入 `CineFR` 文件夹即可（无需 `git clone`；压缩包根目录也附带了 `先看我_安装说明.txt`）。先确保已装 Python 3.12/3.13（64 位）和 [Ollama](https://ollama.com/download/windows) 并启动托盘 Ollama，然后在项目目录执行通用前置：
+
+```powershell
+py -3.13 -m venv .venv
+# 若无 py 启动器则改用：python -m venv .venv（需 Python 3.12 或 3.13 64位）
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements-web.txt
+```
+
+再按显存选对应档位执行（末尾 `hw_profile.py --write-config` 会保存档位配置，确保运行时加载对应模型）：
+
+**12g 档（12GB 及以上显卡）**
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-cuda.txt
+ollama pull hf.co/mradermacher/MiLMMT-46-12B-v1.0-GGUF:Q4_K_M
+ollama pull gemma4:e4b
+.\.venv\Scripts\python.exe -X utf8 -c "from download import install_vad, install, CUDA_REPOS; install_vad(); install('cuda_large', *CUDA_REPOS['cuda_large'])"
+.\.venv\Scripts\python.exe hw_profile.py --write-config --gpu-profile 12g
+```
+
+**8g 档（8GB 显卡）**
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-cuda.txt
+ollama pull translategemma:4b
+ollama pull gemma4:e4b
+.\.venv\Scripts\python.exe -X utf8 -c "from download import install_vad, install, CUDA_REPOS; install_vad(); install('cuda_turbo', *CUDA_REPOS['cuda_turbo'])"
+.\.venv\Scripts\python.exe hw_profile.py --write-config --gpu-profile 8g
+```
+
+**6g 档（6GB 显卡）**
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-cuda.txt
+ollama pull translategemma:4b
+ollama pull gemma4:e4b
+.\.venv\Scripts\python.exe -X utf8 -c "from download import install_vad, install, CUDA_REPOS; install_vad(); install('cuda_turbo', *CUDA_REPOS['cuda_turbo'])"
+.\.venv\Scripts\python.exe hw_profile.py --write-config --gpu-profile 6g
+```
+
+**cpu 档（无 N 卡或显存小于 5GB）**
+
+```powershell
+ollama pull translategemma:4b
+ollama pull gemma4:e4b
+.\.venv\Scripts\python.exe -X utf8 -c "from download import install_vad, install, REPOS; install_vad(); install('turbo', *REPOS['turbo'])"
+.\.venv\Scripts\python.exe hw_profile.py --write-config --gpu-profile cpu
+```
+
+纯手动装完后执行一次 `.\.venv\Scripts\python.exe runtime_fix.py`（修复旧版 MSVC DLL；若提示被占用先退出托盘 Ollama），再运行 `.\.venv\Scripts\python.exe smoke_web.py` 自检，然后按下方「第一次看视频」手动加载扩展即可。
+</details>
+
 ### 桌面版安装（本地播放器浮窗字幕）
 
 1. 在项目目录运行 `setup.cmd`（安装 Python 3.12/3.13 依赖与 OpenVINO 模型）；使用 NVIDIA 显卡时再运行 `setup_cuda.cmd`。

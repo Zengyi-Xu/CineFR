@@ -1,0 +1,121 @@
+﻿========================================================================
+CineFR 网页双语字幕 · 便携安装包（先看我！）
+========================================================================
+
+【这个压缩包里有什么、没有什么】
+- 已有：全部程序代码、Edge/Chrome 浏览器扩展（extension 文件夹）、预置资料卡、安装手册和自检工具。
+- 没有（体积太大，需联网下载）：Python 依赖包、Ollama 初译/润色模型、本地语音识别（Whisper）模型。
+- 你不用装 git，也不用克隆仓库。下面所有命令都直接在【解压后的 CineFR 文件夹】里执行。
+
+------------------------------------------------------------------------
+第一步：看电脑显卡，选对应档位（四选一）
+------------------------------------------------------------------------
+按 Win + X 打开「终端 / PowerShell」，输入 nvidia-smi 回车：
+- 看到约 12288 MiB / 12GB（或更大如 16GB/24GB） → 选【12g 档】
+- 看到约 8192 MiB / 8GB → 选【8g 档】
+- 看到约 6144 MiB / 6GB → 选【6g 档】
+- 提示找不到 nvidia-smi / 没有 NVIDIA 显卡 / 显存不到 5GB → 选【cpu 档】
+
+各档位用的模型与大致模型下载量：
+  12g 档：识别 Whisper large-v3 + 初译 MiLMMT-12B Q4_K_M + 润色 Gemma4 E4B（约下载 19GB，内存建议 16~32GB）
+  8g  档：识别 Whisper turbo FP16 + 初译 TranslateGemma-4B + 润色 Gemma4 E4B（初译+识别只占约 5GB 显存，下载约 11GB）
+  6g  档：识别 Whisper turbo INT8 + 初译 TranslateGemma-4B + 润色 Gemma4 E4B（初译+识别合计约 4.7GB 显存，下载约 11GB）
+  cpu 档：识别 OpenVINO Whisper（核显或 CPU）+ 初译 TranslateGemma-4B（CPU）+ 润色 Gemma4 E4B（核显或 CPU）
+
+支持源语言：法、英、西、葡、意、俄、日、韩（翻译成简体中文）。
+
+------------------------------------------------------------------------
+方法二选一：A 自动安装（推荐省事） / B 纯手动按配置装模型
+------------------------------------------------------------------------
+【方式 A：自动按电脑配置安装对应模型】
+1. 若电脑还没有 Python 3.12/3.13 或 Ollama，脚本会尝试用 winget 自动安装；若 winget 不可用，请手动先装：
+   - Python 3.13（64位）：https://www.python.org/downloads/windows/  （安装务必勾选 Add python.exe to PATH）
+   - Ollama：https://ollama.com/download/OllamaSetup.exe
+2. 直接双击解压目录里的【CineFR-Setup-Web.cmd】，或在 PowerShell 里运行：
+
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\setup_web.ps1
+
+   - 想强制指定档位可加：-GpuTier 8g（或 12g / 6g / cpu）
+   - 想先只看不装可加：-DryRun
+3. 若弹出 Windows 蓝色 SmartScreen 提示，点「更多信息」→「仍要运行」。
+4. 脚本自动下完模型并跑完自检后，跳到【第三步：安装浏览器扩展】。
+
+【方式 B：纯手动按电脑配置安装对应模型（不跑一键脚本）】
+1. 确保已安装 Python 3.12/3.13（64 位）和 Ollama，并在任务栏右下角打开 Ollama（出现小羊驼图标）。
+2. 在 PowerShell 里执行通用前置（第一行路径改成你实际解压出来的 CineFR 路径）：
+
+   cd "D:\这里改成你解压出来的\CineFR"
+py -3.13 -m venv .venv
+# 若无 py 启动器则改用：python -m venv .venv（需 Python 3.12 或 3.13 64位）
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements-web.txt
+
+3. 按你电脑的档位，把对应整段复制进 PowerShell 回车执行（不要跨档位混装）：
+
+>>> 12g 档（12GB 及以上显卡）：
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-cuda.txt
+ollama pull hf.co/mradermacher/MiLMMT-46-12B-v1.0-GGUF:Q4_K_M
+ollama pull gemma4:e4b
+.\.venv\Scripts\python.exe -X utf8 -c "from download import install_vad, install, CUDA_REPOS; install_vad(); install('cuda_large', *CUDA_REPOS['cuda_large'])"
+.\.venv\Scripts\python.exe hw_profile.py --write-config --gpu-profile 12g
+
+>>> 8g 档（8GB 显卡）：
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-cuda.txt
+ollama pull translategemma:4b
+ollama pull gemma4:e4b
+.\.venv\Scripts\python.exe -X utf8 -c "from download import install_vad, install, CUDA_REPOS; install_vad(); install('cuda_turbo', *CUDA_REPOS['cuda_turbo'])"
+.\.venv\Scripts\python.exe hw_profile.py --write-config --gpu-profile 8g
+
+>>> 6g 档（6GB 显卡）：
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-cuda.txt
+ollama pull translategemma:4b
+ollama pull gemma4:e4b
+.\.venv\Scripts\python.exe -X utf8 -c "from download import install_vad, install, CUDA_REPOS; install_vad(); install('cuda_turbo', *CUDA_REPOS['cuda_turbo'])"
+.\.venv\Scripts\python.exe hw_profile.py --write-config --gpu-profile 6g
+
+>>> cpu 档（无 N 卡或显存小于 5GB）：
+ollama pull translategemma:4b
+ollama pull gemma4:e4b
+.\.venv\Scripts\python.exe -X utf8 -c "from download import install_vad, install, REPOS; install_vad(); install('turbo', *REPOS['turbo'])"
+.\.venv\Scripts\python.exe hw_profile.py --write-config --gpu-profile cpu
+
+4. 纯手动收尾两步（重要）：
+   # 修复可能被电脑管家注入污染的旧版 MSVC DLL（若提示 locked，先退出托盘 Ollama 再执行一次）
+   .\.venv\Scripts\python.exe runtime_fix.py
+   # 真实加载模型自检
+   .\.venv\Scripts\python.exe smoke_web.py
+
+------------------------------------------------------------------------
+第三步：手动安装浏览器扩展（Edge 或 Chrome，约 1 分钟）
+------------------------------------------------------------------------
+1. 浏览器地址栏输入 edge://extensions/ （Chrome 输入 chrome://extensions/）回车。
+2. 打开「开发人员模式」开关（Edge 在左下角，Chrome 在右上角）。
+3. 点击「加载解压缩的扩展」（Load unpacked）。
+4. 在弹出窗口上方地址栏粘贴 extension 文件夹的完整路径（例如 D:\CineFR\extension），回车，点「选择文件夹」。
+   - 一定要选到里面有 manifest.json 的 extension 这一层，不要选外层 CineFR 总文件夹！
+   - manifest 已固定公钥 key，在任何电脑上加载出来的 ID 都是 aegakdagpdbgpgdkkadafakbmpmjbmad，能和本地服务正常握手。
+5. 点浏览器右上角拼图图标，把「CineFR · 多语字幕」固定到工具栏。
+   （若以后移动了文件夹位置，请到扩展页删除旧卡片后重新加载一次。）
+
+------------------------------------------------------------------------
+第四步：开始看片
+------------------------------------------------------------------------
+1. 双击【CineFR-Web.cmd】，保持弹出的黑窗口开着（看到 127.0.0.1:17862 就绪字样）。
+2. 打开 B 站视频页并按 F5 刷新一次（让扩展在页面加载前注入）。
+3. 点工具栏上的 CineFR 图标：选好「源语言」和「字号」，点「暂停视频并提前听译」，等面板显示有几秒余量后播放；或直接点「边看边译」。
+   资料卡默认自动匹配/生成，不用手动选。
+4. 不想看了直接关闭 CineFR-Web.cmd 黑窗口；模型空闲约 5 分钟会自动卸载释放显存。
+
+------------------------------------------------------------------------
+出问题了自己就能修：自检命令
+------------------------------------------------------------------------
+   # 快速检查依赖、DLL 和模型文件齐不齐（几秒）
+   .\.venv\Scripts\python.exe smoke_web.py --quick
+   # 自动修 DLL + 自动补拉没下全的 Ollama 模型，然后重新自检
+   .\.venv\Scripts\python.exe smoke_web.py --fix
+
+常见情况：
+- 插件显示「请先启动 CineFR-Web.cmd」→ 桥接黑窗口没开，重新双击 CineFR-Web.cmd；若改过 manifest.json 的 key 请恢复原样。
+- 显卡后端报 0xc0000005 崩溃 → 退出托盘 Ollama，运行 .\.venv\Scripts\python.exe runtime_fix.py 后重开。
+- 6GB 显卡报显存不足 → 关闭大型游戏/显卡录屏软件（桌面和浏览器也会占约 1GB 显存）。
+- 更多参数与环境变量说明见同目录《低配显卡与一键部署.md》。
