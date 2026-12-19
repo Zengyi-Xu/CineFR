@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "CineFR · 多语字幕",
+  "version": "0.2.1",
+  "description": "使用本机模型提前听译 B 站播放器缓冲的法、英、西、葡、意、俄、日、韩语语音，跟随视频时间显示双语字幕。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0yRk2WaKB/JXtAiieZ+KqNsdRLzxOg7/9wkK9QAqawjx7UQHNSWSgQaP/qpHfBEfhdyl8NhAZ6mLxSB8C4OZwPUGmn23xzgPDafGIzcSuvqfJ51KKiZ+MbglUCJKrSRVqsELMbUX3I/poVFjWtGDT7yKmG7YtXv8UXEDFv4DYVkQEF/IwiMmXonz2E0HKdIZOYT7j/jeiIuFmXX602A4BHFVErlp+zC4XZbQCNmlm0uBRlC/DgEURuh2Bi3dQmpcGN7Vx2aVIq0X+kk++9FQ/4+Ou7vDdX9El/M9j9EZrSqOfZnP3u73DIslHJU2ci1h+1h3bIEzHLXTbQB2aeEb7QIDAQAB",
+  "action": {"default_popup":"popup.html","default_title":"CineFR 多语字幕"},
+  "background": {"service_worker":"bridge.js"},
+  "host_permissions": ["http://127.0.0.1/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.bilibili.com/*"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "js": ["buffer.js"]
+    },
+    {
+      "matches": ["https://www.bilibili.com/*"],
+      "run_at": "document_start",
+      "js": ["player.js"]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "cinefr.story.v1",
+  "id": "letranger",
+  "label": "L’Étranger · 局外人",
+  "language": "fr",
+  "titles": {
+    "original": "L’Étranger",
+    "zh_mainland": "局外人",
+    "other_zh": [
+      "异乡人（台译）"
+    ],
+    "related_adaptations_zh": [
+      "局外人（1967，电影，Luchino Visconti 维斯康蒂）",
+      "局外人（2001，电影）"
+    ]
+  },
+  "name_map": {
+    "Meursault": "默尔索",
+    "Monsieur Meursault": "默尔索先生",
+    "Marie Cardona": "玛丽·卡多娜",
+    "Marie": "玛丽",
+    "Raymond Sintès": "雷蒙·桑泰斯",
+    "Raymond": "雷蒙",
+    "Salamano": "萨拉马诺",
+    "vieux Salamano": "老萨拉马诺",
+    "Masson": "马松",
+    "Emmanuel": "艾玛纽埃尔",
+    "Céleste": "塞莱斯特",
+    "Perez": "佩雷兹",
+    "le concierge": "养老院门房",
+    "le directeur de l’asile": "养老院院长",
+    "la Mauresque": "摩尔女人",
+    "l’Arabe": "阿拉伯人",
+    "les Arabes": "阿拉伯人（一伙）",
+    "le juge d’instruction": "预审法官",
+    "mon avocat": "辩护律师",
+    "l’avocat général": "代理检察长",
+    "l’aumônier": "监狱神父",
+    "Alger": "阿尔及尔",
+    "Marengo": "马朗戈",
+    "l’asile de vieillards": "养老院",
+    "la plage": "海滩",
+    "la cour d’assises": "重罪法庭",
+    "la guillotine": "断头台",
+    "maman": "妈妈"
+  },
+  "brief_zh": "故事由生活在阿尔及尔的默尔索以第一人称讲述。他叙述母亲的葬礼、日常交往和审判时，语气简短克制。",
+  "sources": [
+    "https://fr.wikipedia.org/wiki/L%E2%80%99%C3%89tranger"
+  ]
+}

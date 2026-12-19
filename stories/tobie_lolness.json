@@ -1,0 +1,65 @@
+{
+  "schema": "cinefr.story.v1",
+  "id": "tobie_lolness",
+  "label": "Tobie Lolness · 托比·罗尔奈斯（全系列）",
+  "language": "fr",
+  "titles": {
+    "original": "Tobie Lolness",
+    "zh_mainland": "橡树上的逃亡 / 爱丽莎的眼睛",
+    "volumes_fr": [
+      "I. La Vie suspendue",
+      "II. Les Yeux d’Elisha"
+    ],
+    "volumes_zh": [
+      "橡树上的逃亡",
+      "爱丽莎的眼睛"
+    ]
+  },
+  "name_map": {
+    "Tobie": "托比",
+    "Tobie Lolness": "托比·罗尔奈斯",
+    "Sim": "桑",
+    "Sim Lolness": "桑·罗尔奈斯",
+    "Maïa": "美娅",
+    "Maïa Lolness": "美娅·罗尔奈斯",
+    "Elisha": "爱丽莎",
+    "Elisha Lee": "爱丽莎·李",
+    "Isha Lee": "伊莎·李",
+    "Léo": "莱奥",
+    "Léo Blue": "莱奥·布吕",
+    "El Blue": "埃尔·布吕",
+    "Jo Mitch": "乔·密西",
+    "Jo Mitch Arbor": "乔·密西公司",
+    "JMA": "JMA（乔·密西公司）",
+    "Pol Colleen": "波尔·科楠",
+    "Nils Amen": "尼尔斯·阿门",
+    "Norz Amen": "诺尔兹·阿门",
+    "major Krolo": "克罗洛少校",
+    "Krolo": "克罗洛",
+    "soldat Patate": "小兵地瓜",
+    "Patate": "地瓜",
+    "Tigre": "老虎",
+    "Toni Sireno": "托尼·西雷诺",
+    "W. C. Rolok": "W. C. 罗洛克",
+    "famille Asseldor": "阿塞尔多赫一家",
+    "Asseldor": "阿塞尔多赫",
+    "les Olmech": "奥尔梅赫一家",
+    "Seldor": "塞多尔",
+    "Tomble": "通布尔",
+    "Onessa": "奥奈沙",
+    "Balaïna": "巴拉伊娜",
+    "Petit Arbre": "小树",
+    "les Cimes": "树梢",
+    "les Basses-Branches": "巴斯-布翰希",
+    "l'Arbre": "大树",
+    "la sève": "树液",
+    "le Grand Conseil": "大议会",
+    "les Pelés": "光人",
+    "Peuple de l'Herbe": "光人",
+    "les charançons": "象鼻虫"
+  },
+  "brief_zh": "托比和家人生活在一棵大树上。对树上的居民来说，树枝是道路，树液是珍贵的资源。注意区分人名和树上的地名。",
+  "sources": [
+    "https://fr.wikipedia.org/wiki/Tobie_Lolness"
+  ]
+}
