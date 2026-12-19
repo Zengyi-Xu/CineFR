@@ -7,12 +7,21 @@ from time import perf_counter
 import wave
 
 import numpy as np
+import hw_profile
 from ollama_mt import MiLMMTranslator, QwenPolisher
 from french import key, normalize_idiom, review
 import story_cards
 
 BASE = Path(__file__).resolve().parent
 os.environ["OPENVINO_TELEMETRY_DISABLED"] = "1"
+
+
+def has_ov_gpu():
+    try:
+        import openvino as ov
+        return any(d.startswith("GPU") for d in ov.Core().available_devices)
+    except Exception:
+        return False
 
 
 def gpu_name():
@@ -98,9 +107,10 @@ class SpeechGate:
 
 
 class Models:
-    def __init__(self, device, status=print, enhanced=True, background=False, prefer_large=False):
+    def __init__(self, device, status=print, enhanced=True, background=False, prefer_large=False, profile=None):
         from concurrent.futures import ThreadPoolExecutor
         from cuda_asr import cuda_name, CudaSpeech
+        self.profile = profile or hw_profile.get_profile()
         self.device = device
         self.enhanced = enhanced
         self.mt = self.polisher = self.gate = self.corrector = self.full = None
@@ -112,7 +122,7 @@ class Models:
         label = cuda_name() if device in ("AUTO","CUDA") else None
         if device == "CUDA" and not label:
             raise RuntimeError("CUDA 未检测到 NVIDIA 设备，检查设备管理器后重试。")
-        self.actual = ("CUDA" if label else "GPU") if device=="AUTO" else device
+        self.actual = ("CUDA" if label else ("GPU" if has_ov_gpu() else "CPU")) if device=="AUTO" else device
         self.asr_name = "Whisper Turbo"
         self.pool = ThreadPoolExecutor(3, thread_name_prefix="cinefr-load")
         self.extra = None
@@ -125,20 +135,36 @@ class Models:
             if self.actual == "CUDA":
                 try:
                     status(f"正在预热 CUDA · {label}")
-                    if prefer_large and not enhanced:
-                        try:
-                            self.speech = CudaSpeech("large")
-                            self.asr_name = "Whisper large-v3"
-                        except Exception:
-                            self.speech = CudaSpeech("turbo")
+                    if not enhanced:
+                        variants = []
+                        if prefer_large:
+                            variants.append(("large", "float16"))
+                        variants.append((self.profile.asr_variant, self.profile.asr_compute_type))
+                        variants.append(("turbo", "int8_float16"))
+                        seen, last_err = set(), None
+                        self.speech = None
+                        for vname, ctype in variants:
+                            if (vname, ctype) in seen:
+                                continue
+                            seen.add((vname, ctype))
+                            try:
+                                self.speech = CudaSpeech(vname, compute_type=ctype)
+                                self.speech.decode(read_sample(),beams=1)
+                                self.asr_name = ("Whisper large-v3" if vname == "large" else "Whisper Turbo") + (
+                                    "" if ctype == "float16" else " INT8")
+                                break
+                            except Exception as exc:
+                                last_err = exc
+                        if self.speech is None:
+                            raise last_err or RuntimeError("无可用 CUDA 识别模型")
                     else:
                         self.speech = CudaSpeech("turbo")
-                    self.speech.decode(read_sample(),beams=1)
+                        self.speech.decode(read_sample(),beams=1)
                 except Exception as exc:
                     if device != "AUTO":
                         raise
-                    self.actual = "GPU"
-                    status("CUDA 不可用，切换至核显 · " + str(exc)[:100])
+                    self.actual = "GPU" if has_ov_gpu() else "CPU"
+                    status("CUDA 不可用，切换至核显/CPU · " + str(exc)[:100])
             target = self.actual
             self.name = label if target=="CUDA" else (gpu_name() if target=="GPU" else "CPU")
             if target!="CUDA":
@@ -151,7 +177,7 @@ class Models:
                     self.speech = genai.WhisperPipeline(str(BASE/"models/speech"),target,CACHE_DIR=str(self.cache))
             try:
                 self.gate = SpeechGate()
-            except (RuntimeError,OSError,ValueError):
+            except (ImportError, RuntimeError, OSError, ValueError):
                 self.name += " · 仅基础人声检测"
             if target!="CUDA":
                 self.recognize(read_sample())
@@ -167,15 +193,17 @@ class Models:
 
     def _load_translation(self):
         self.mt = MiLMMTranslator()
-        self.mt_name = "MiLMMT-46-12B"
+        mt_label = "TranslateGemma-4B" if self.mt.style == "translategemma" else "MiLMMT-12B"
+        self.mt_name = mt_label
         self.mt.translate("Bonjour, comment allez-vous ?", lang="fr")
         try:
             polisher = QwenPolisher()
             self.polisher = polisher
-            self.mt_name = f"MiLMMT-46-12B + {polisher.model} 润色"
+            p_label = str(self.polisher.model).split(":")[0] + "润色"
+            self.mt_name = f"{mt_label} + {p_label}"
         except Exception as exc:
             self.polisher = None
-            self.review_error = "润色模型未就绪，暂用直译: " + str(exc)[:100]
+            self.review_error = "润色未就绪，暂用初译: " + str(exc)[:100]
             print(self.review_error, flush=True)
 
     def _load_large(self):
@@ -247,7 +275,7 @@ class Models:
         mt = self.mt_name if self.mt_load.done() else "翻译预热中"
         prefix = "CUDA · " if self.actual=="CUDA" else ""
         if self.device=="AUTO" and self.actual!="CUDA":
-            prefix = "自动选用核显 · "
+            prefix = ("自动选用核显 · " if self.actual == "GPU" else "自动选用CPU · ")
         return f"{prefix}{self.name} · {self.asr_name} · {mt}{extra}"
 
     def close(self):
@@ -305,7 +333,7 @@ class Models:
         if getattr(self, "mt_load", None) is not None:
             self.mt_load.result()
         if self.mt is None:
-            raise RuntimeError("MiLMMT 翻译模型未就绪")
+            raise RuntimeError("初译模型未就绪")
         zh = self.mt.translate(clean, "", "", lang=lang)
         polisher = getattr(self, "polisher", None)
         if zh and polisher is not None:

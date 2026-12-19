@@ -2,7 +2,10 @@
   "schema": "cinefr.story.v1",
   "id": "anne_of_green_gables",
   "label": "Anne of Green Gables · 绿山墙的安妮",
+  "status": "draft_from_public_references",
   "language": "fr",
+  "source_language_original": "en",
+  "spoiler_level": "book_1_with_sequel_references",
   "titles": {
     "original": "Anne of Green Gables",
     "zh_mainland": "绿山墙的安妮",
@@ -12,15 +15,18 @@
       "Anne des pignons verts",
       "Anne et le bonheur"
     ],
-    "other_zh": [
-      "红发安妮",
-      "绿山墙农舍的安妮"
-    ],
-    "related_adaptations_zh": [
-      "小小安妮（Anne with an E）",
-      "红发少女安妮（1979 动画）"
-    ]
+    "other_zh": ["红发安妮", "绿山墙农舍的安妮"],
+    "related_adaptations_zh": ["小小安妮（Anne with an E）", "红发少女安妮（1979 动画）"]
   },
+  "creators": {
+    "author": "Lucy Maud Montgomery",
+    "author_zh": "露西·莫德·蒙哥马利",
+    "published": "1908"
+  },
+  "genre": ["roman jeunesse", "bildungsroman", "littérature canadienne"],
+  "premise_zh": "加拿大经典儿童成长小说。19世纪下半叶，爱德华王子岛阿冯利村的老兄妹马修和玛丽拉·卡斯伯特本想从孤儿院领养一个男孩帮忙干农活，却阴差阳错接来了11岁的红发孤女安妮·雪莉。安妮凭借旺盛的想象力、表达欲和善良天性逐渐赢得家人与邻里的接纳，经历了学校竞争、友谊误会与青春期成长。",
+  "brief_zh": "《绿山墙的安妮》（Anne of Green Gables；法语常译 Anne… la maison aux pignons verts 或 Anne de Green Gables），加拿大作家露西·莫德·蒙哥马利1908年的成长小说。背景为19世纪下半叶加拿大爱德华王子岛的虚构村庄阿冯利（Avonlea）。红发、长雀斑、想象力丰富又健谈的孤女安妮·雪莉（Anne Shirley），被本想领养男孩的老兄妹马修·卡斯伯特和玛丽拉·卡斯伯特留在绿山墙农舍（Green Gables / les Pignons verts）。她的知心好友是戴安娜·巴里（Diana Barry），死对头兼日后挚友是曾扯她辫子、叫她“胡萝卜”的吉尔伯特·布莱思（Gilbert Blythe）。雷切尔·林德太太爱打听但热心肠；同学还有乔西·派伊、简·安德鲁斯、鲁比·吉里斯等。后期情节涉及女王学院（Queen's Academy）、马修去世、安妮放弃雷德蒙（Redmond）大学奖学金回乡照顾玛丽拉，并与吉尔伯特和好。法语配音与译本通常保留英文人名地名拼写。",
+  "brief_fr": "Anne de Green Gables (Anne… la maison aux pignons verts), roman jeunesse de Lucy Maud Montgomery (1908). À Avonlea, sur l'Île-du-Prince-Édouard, l'orpheline rousse et imaginative Anne Shirley est confiée par erreur à Matthew et Marilla Cuthbert, qui voulaient adopter un garçon pour leur ferme de Green Gables (les Pignons verts). Diana Barry est sa meilleure amie et « âme sœur » ; Gilbert Blythe, qui se moque de ses cheveux roux (« Poil de Carotte »), devient d'abord son rival puis son ami. Voisins et camarades : Rachel Lynde, Josie Pye, Jane Andrews, Ruby Gillis, Mlle Stacy, M. Phillips, Mme Allan. Plus tard : Queen's Academy, mort de Matthew, renoncement de la bourse de Redmond pour rester près de Marilla.",
   "name_map": {
     "Anne Shirley": "安妮·雪莉",
     "Anne": "安妮",
@@ -89,9 +95,63 @@
     "allée des amoureux": "情人的小径",
     "Lake of Shining Waters": "闪光的小湖"
   },
-  "brief_zh": "安妮被马修和玛丽拉兄妹收养，在绿山墙农舍开始新生活。她喜欢给熟悉的地方另起充满想象力的名字。",
+  "characters": [
+    {"fr": "Anne Shirley", "zh": "安妮·雪莉", "role": "女主角，红发孤儿，想象力丰富、健谈，坚持名字里的 E（Anne 而非 Ann）"},
+    {"fr": "Marilla Cuthbert", "zh": "玛丽拉·卡斯伯特", "role": "马修的妹妹，绿山墙女主人，起初严厉刻板，后深爱安妮"},
+    {"fr": "Matthew Cuthbert", "zh": "马修·卡斯伯特", "role": "玛丽拉的哥哥，腼腆善良的农夫，第一个无条件疼爱安妮的人"},
+    {"fr": "Diana Barry", "zh": "戴安娜·巴里", "role": "安妮最要好的朋友和“心灵知己”（kindred spirit / âme sœur），巴里家女儿"},
+    {"fr": "Gilbert Blythe", "zh": "吉尔伯特·布莱思", "role": "安妮的同学与竞争对手，因叫她“胡萝卜”（Poil de Carotte）而结怨，后和解"},
+    {"fr": "Rachel Lynde", "zh": "雷切尔·林德", "role": "卡斯伯特家邻居，爱传闲话但善良热心"},
+    {"fr": "Josie Pye", "zh": "乔西·派伊", "role": "安妮的女同学，爱嫉妒、爱搬弄是非"},
+    {"fr": "Jane Andrews", "zh": "简·安德鲁斯", "role": "安妮的朋友，性格文静"},
+    {"fr": "Ruby Gillis", "zh": "鲁比·吉里斯", "role": "安妮的朋友，金发爱美"},
+    {"fr": "Minnie May Barry", "zh": "明妮·梅·巴里", "role": "戴安娜的小妹妹，曾因患喉炎（croup）被安妮及时救治"},
+    {"fr": "Josephine Barry", "zh": "约瑟芬·巴里", "role": "戴安娜的姨婆/姑婆辈亲戚（法译常称 tante Josephine 或 Mlle Barry），起初严厉后被安妮逗乐"},
+    {"fr": "M. Phillips / Mr Phillips", "zh": "菲利普斯先生", "role": "阿冯利学校男教师，总把 Anne 写成 Ann"},
+    {"fr": "Mlle Stacy / Miss Stacy", "zh": "斯蒂茜小姐", "role": "接替菲利普斯的女教师，赏识并鼓励安妮"},
+    {"fr": "Mme Allan / Mrs Allan", "zh": "阿伦太太", "role": "牧师妻子，温柔和蔼，安妮很敬重她"}
+  ],
+  "world_terms": [
+    {"fr": "Green Gables / les Pignons verts", "zh": "绿山墙（农舍）"},
+    {"fr": "Avonlea", "zh": "阿冯利", "note": "虚构村庄；也有中译本译作埃文利、阿文利"},
+    {"fr": "l'Île-du-Prince-Édouard", "zh": "爱德华王子岛"},
+    {"fr": "Bright River", "zh": "布莱特河", "note": "马修接安妮的车站所在地"},
+    {"fr": "Queen's Academy", "zh": "女王学院"},
+    {"fr": "Redmond", "zh": "雷德蒙", "note": "虚构大学所在地，原型参考 Dalhousie 大学"},
+    {"fr": "Poil de Carotte / Carrots", "zh": "胡萝卜（吉尔伯特嘲笑红发的绰号）"},
+    {"fr": "âme sœur / kindred spirit", "zh": "心灵知己（安妮对知心朋友的说法）"},
+    {"fr": "forêt hantée / Haunted Wood", "zh": "幽灵森林"},
+    {"fr": "allée des amoureux / Lovers' Lane", "zh": "情人的小径"},
+    {"fr": "Lake of Shining Waters", "zh": "闪光的小湖"}
+  ],
+  "volumes": [
+    {
+      "number": 1,
+      "fr_title": "Anne… la maison aux pignons verts / Anne de Green Gables",
+      "zh_title": "绿山墙的安妮",
+      "summary_zh": "安妮阴差阳错来到绿山墙，与马修、玛丽拉、戴安娜、吉尔伯特等人相识，在阿冯利学校学习、惹祸与成长；后在女王学院取得教师资格，因马修去世和玛丽拉视力衰退放弃大学奖学金回乡任教，并与吉尔伯特和解。"
+    }
+  ],
   "sources": [
-    "https://fr.wikipedia.org/wiki/Anne%E2%80%A6_la_maison_aux_pignons_verts",
-    "https://thecanadianencyclopedia.ca/fr/article/anne-la-maison-aux-pignons-verts"
+    {
+      "title": "Wikipédia — Anne… la maison aux pignons verts",
+      "url": "https://fr.wikipedia.org/wiki/Anne%E2%80%A6_la_maison_aux_pignons_verts",
+      "usage": "法文书名、剧情、人物关系及法文称谓核对"
+    },
+    {
+      "title": "The Canadian Encyclopedia — Anne, la maison aux pignons verts",
+      "url": "https://thecanadianencyclopedia.ca/fr/article/anne-la-maison-aux-pignons-verts",
+      "usage": "法语剧情与 Île-du-Prince-Édouard、Green Gables、âme sœur 等用法核对"
+    },
+    {
+      "title": "中文公开书摘、图书馆导读与通行中译本资料",
+      "usage": "中文固定译名参考：安妮·雪莉、马修/玛丽拉·卡斯伯特、戴安娜·巴里、吉尔伯特·布莱思、雷切尔·林德、阿冯利、闪光的小湖、幽灵森林、情人的小径等"
+    }
+  ],
+  "caveats": [
+    "本卡面向法语配音或法语字幕翻译（name_map 的键为源文写法），兼收少量常见英文称谓与安妮自造地名，兼顾含英文原词的画面；原作是英文小说而非法语小说。",
+    "中文译名在不同出版社版本中差异较大（如卡斯伯特/卡思伯特/库斯伯特、布莱思/布莱斯、阿冯利/埃文利、斯蒂茜/斯塔茜）；本卡选定一套通行写法并在 name_map 固定，不代表唯一官方译本。",
+    "主要覆盖第一部小说及常见影视改编核心人物；后续卷人物（如保罗·欧文、拉文德小姐、莱斯莉·摩尔等）未全部收入。",
+    "若观看特定影视改编（如 2017《小小安妮》或 1979 动画法语配音版），配音可能改动人名昵称或个别地名，可按实际对白增补别名键。"
   ]
 }

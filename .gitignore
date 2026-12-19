@@ -29,3 +29,7 @@ output/
 *.png
 .DS_Store
 Thumbs.db
+cinefr_profile.json
+*.part
+*.cinefr_tmp
+*.srt.*

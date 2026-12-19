@@ -2,19 +2,23 @@
   "schema": "cinefr.story.v1",
   "id": "tobie_lolness",
   "label": "Tobie Lolness · 托比·罗尔奈斯（全系列）",
+  "status": "draft_from_epub_sample",
   "language": "fr",
+  "spoiler_level": "full_series",
   "titles": {
     "original": "Tobie Lolness",
     "zh_mainland": "橡树上的逃亡 / 爱丽莎的眼睛",
-    "volumes_fr": [
-      "I. La Vie suspendue",
-      "II. Les Yeux d’Elisha"
-    ],
-    "volumes_zh": [
-      "橡树上的逃亡",
-      "爱丽莎的眼睛"
-    ]
+    "volumes_fr": ["I. La Vie suspendue", "II. Les Yeux d’Elisha"],
+    "volumes_zh": ["橡树上的逃亡", "爱丽莎的眼睛"]
   },
+  "creators": {
+    "author": "Timothée de Fombelle",
+    "illustrator": "François Place"
+  },
+  "genre": ["roman jeunesse", "fantastique", "aventure"],
+  "premise_zh": "法国青少年奇幻冒险小说，共两卷。树民身高约1.5毫米，住在大树 l'Arbre 上。托比·罗尔奈斯与父亲桑、母亲美娅原住树梢；父亲发现树液能源装置巴拉伊娜的秘密并拒绝交出，一家被流放到巴斯-布翰希。托比在父母被捕后逃亡，后来在光人（les Pelés）中生活两年，并决定回到大树。",
+  "brief_zh": "《托比·罗尔奈斯》（Tobie Lolness），蒂莫泰·德·丰拜勒的法国青少年奇幻冒险小说，两卷：《橡树上的逃亡》（La Vie suspendue）与《爱丽莎的眼睛》（Les Yeux d’Elisha）。树民身高约1.5毫米，住在大树 l'Arbre。主角 Tobie Lolness（托比·罗尔奈斯），父亲科学家 Sim Lolness（桑·罗尔奈斯），母亲 Maïa Lolness（美娅·罗尔奈斯）；主要人物：Elisha Lee（爱丽莎·李）、Léo Blue（莱奥·布吕）、Jo Mitch（乔·密西）、major Krolo（克罗洛少校）、Nils Amen、Tigre（老虎）、Toni Sireno、Isha Lee、famille Asseldor（阿塞尔多赫一家）。父亲发现树液 sève 能源装置 Balaïna（巴拉伊娜）的秘密并拒绝交出，全家被流放到 Basses-Branches（巴斯-布翰希）。光人 les Pelés（Peuple de l'Herbe）住在树下。第二卷：托比在光人中生活两年后返回大树，Elisha 被 Léo Blue 扣押。",
+  "brief_fr": "Tobie Lolness, roman fantastique jeunesse français de Timothée de Fombelle en deux tomes : La Vie suspendue et Les Yeux d’Elisha. Un peuple minuscule vit dans l'Arbre. Tobie Lolness, fils du savant Sim et de Maïa, est exilé avec eux dans les Basses-Branches après le refus de livrer le secret de Balaïna, un dispositif lié à la sève. Elisha Lee, Léo Blue et Jo Mitch comptent parmi les personnages récurrents. Au tome II, Tobie revient de chez les Pelés vers l'Arbre.",
   "name_map": {
     "Tobie": "托比",
     "Tobie Lolness": "托比·罗尔奈斯",
@@ -58,8 +62,73 @@
     "Peuple de l'Herbe": "光人",
     "les charançons": "象鼻虫"
   },
-  "brief_zh": "托比和家人生活在一棵大树上。对树上的居民来说，树枝是道路，树液是珍贵的资源。注意区分人名和树上的地名。",
+  "characters": [
+    {"fr": "Tobie Lolness", "zh": "托比·罗尔奈斯", "role": "少年主角；Lolness 家之子"},
+    {"fr": "Sim Lolness", "zh": "桑·罗尔奈斯", "role": "托比的父亲；科学家，巴拉伊娜的发明者"},
+    {"fr": "Maïa Lolness", "zh": "美娅·罗尔奈斯", "role": "托比的母亲"},
+    {"fr": "Elisha Lee", "zh": "爱丽莎·李", "role": "托比的重要同伴与恋人"},
+    {"fr": "Léo Blue", "zh": "莱奥·布吕", "role": "托比的童年好友，后来成为对立阵营的掌控者"},
+    {"fr": "Jo Mitch", "zh": "乔·密西", "role": "反派；JMA 公司的老板"},
+    {"fr": "Pol Colleen", "zh": "波尔·科楠", "role": "大议会前成员；告诉托比其父母仍活着"},
+    {"fr": "El Blue", "zh": "埃尔·布吕", "role": "Léo Blue 的父亲，著名冒险家"},
+    {"fr": "Isha Lee", "zh": "伊莎·李", "role": "Elisha 的母亲"},
+    {"fr": "Nils Amen", "zh": "尼尔斯·阿门", "role": "樵夫 Norz Amen 的儿子；托比的旧识"},
+    {"fr": "Norz Amen", "zh": "诺尔兹·阿门", "role": "Nils 的父亲；樵夫"},
+    {"fr": "major Krolo", "zh": "克罗洛少校", "role": "第二卷开篇的军官；旧身份 W. C. Rolok"},
+    {"fr": "Tigre", "zh": "老虎", "role": "第二卷中作恶的人物；被称作老虎"},
+    {"fr": "Patate", "zh": "地瓜", "role": "克罗洛少校手下的小兵"},
+    {"fr": "Toni Sireno", "zh": "托尼·西雷诺", "role": "曾背叛 Sim 的助手"},
+    {"fr": "W. C. Rolok", "zh": "W. C. 罗洛克", "role": "克罗洛少校的旧身份"},
+    {"fr": "famille Asseldor", "zh": "阿塞尔多赫一家", "role": "住在塞多尔农庄的家族"},
+    {"fr": "les Pelés", "zh": "光人", "role": "又称 Peuple de l'Herbe；生活在树下的草地民族"}
+  ],
+  "world_terms": [
+    {"fr": "l'Arbre", "zh": "大树"},
+    {"fr": "les Cimes", "zh": "树梢"},
+    {"fr": "les Basses-Branches", "zh": "巴斯-布翰希", "note": "树的下层区域"},
+    {"fr": "la sève", "zh": "树液"},
+    {"fr": "Balaïna", "zh": "巴拉伊娜", "note": "Sim 制造的小装置，借树液能源行走，证明大树有生命"},
+    {"fr": "le Grand Conseil", "zh": "大议会"},
+    {"fr": "les Pelés", "zh": "光人"},
+    {"fr": "Peuple de l'Herbe", "zh": "光人"},
+    {"fr": "les charançons", "zh": "象鼻虫"},
+    {"fr": "Petit Arbre", "zh": "小树", "note": "光人对托比的称呼"},
+    {"fr": "Seldor", "zh": "塞多尔", "note": "有塞多尔农庄"},
+    {"fr": "Tomble", "zh": "通布尔", "note": "有监狱的地名"},
+    {"fr": "Onessa", "zh": "奥奈沙", "note": "巴斯-布翰希的地名"}
+  ],
+  "volumes": [
+    {
+      "number": 1,
+      "fr_title": "La Vie suspendue",
+      "zh_title": "橡树上的逃亡",
+      "summary_zh": "托比与父母原住树梢。父亲桑发现巴拉伊娜的秘密后拒绝把它交给大议会，Lolness 一家被流放到巴斯-布翰希。父母被捕后，托比开始逃亡，最终在树根附近遇见被树民畏惧的光人。"
+    },
+    {
+      "number": 2,
+      "fr_title": "Les Yeux d’Elisha",
+      "zh_title": "爱丽莎的眼睛",
+      "summary_zh": "托比在光人中生活两年后决定回到大树：父母仍被囚，爱丽莎被莱奥·布吕扣押，大树面临毁灭。"
+    }
+  ],
   "sources": [
-    "https://fr.wikipedia.org/wiki/Tobie_Lolness"
+    {
+      "title": "用户提供的 EPUB：Tobie Lolness 1 - La vie suspendue；Tobie Lolness - 02 - Les Yeux d'Elisha",
+      "usage": "仅查看题目/版权简介、目录、开头章节抽样与定向关键词检索，未通读"
+    },
+    {
+      "title": "Wikipédia — Tobie Lolness",
+      "url": "https://fr.wikipedia.org/wiki/Tobie_Lolness",
+      "usage": "作者、卷名、人物关系和世界设定的交叉核对"
+    },
+    {
+      "title": "《橡树上的逃亡》《爱丽莎的眼睛》中文版公开简介与书摘",
+      "usage": "中文译名参考：托比·罗尔奈斯、桑、美娅、爱丽莎·李、乔·密西、莱奥·布吕、克罗洛少校、地瓜、老虎、巴拉伊娜、阿塞尔多赫、塞多尔、巴斯-布翰希等"
+    }
+  ],
+  "caveats": [
+    "仅根据两卷 EPUB 的目录、版权简介、开头少量章节和定向词检索整理，不是全卷精读；含全系列剧透。",
+    "name_map 优先采用中文版公开书摘中的写法；未查到官方用字的次要人名使用统一音译，并已在映射表中固定，不等于官方中译本。",
+    "译名表用于保持同一法文名译法一致，不应新增、替换或改动其中汉字。"
   ]
 }

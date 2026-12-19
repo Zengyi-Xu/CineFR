@@ -124,23 +124,35 @@ async function main(){
       const [,range,src,zh] = block.split(/\r?\n/);
       const [a,b] = range.split(" --> ").map(toSeconds);
       return {t:(a+b)/2,src,zh:zh||""};
-    });
-    for (const {t,src,zh} of [cues[0],cues[2],cues[1]]) {
+    }).filter(c=>c.src && c.zh);
+    for (const {t,src,zh} of cues.slice(0,3)) {
       await page.evaluate(t=>{document.querySelector("video").currentTime=t;},t);
-      await sleep(600);
+      await page.waitForFunction(expectSrc=>{
+        const hostEl=document.querySelector("video + div");
+        if(!hostEl || !hostEl.shadowRoot) return false;
+        const vis=[...hostEl.shadowRoot.querySelectorAll(".line")].filter(l=>!l.hidden);
+        return vis.length===1 && vis[0].querySelector(".fr").textContent===expectSrc;
+      },src,{timeout:6000});
       const root = page.locator("video + div");
       assert.equal(await root.count(),1);
-      const text = await root.evaluate(e=>e.getBoundingClientRect().height);
-      assert.ok(text>10);
       const info = await root.evaluate(e=>({
-        lines: [...e.shadowRoot.querySelectorAll(".line:not([hidden])")].map(l=>({
+        lines: [...e.shadowRoot.querySelectorAll(".line")].filter(l=>!l.hidden).map(l=>({
           src:l.querySelector(".fr").textContent,
           zh:l.querySelector("b").textContent,
-        }))
+          who:l.querySelector(".who") ? l.querySelector(".who").textContent : null,
+          clamp:getComputedStyle(l.querySelector(".fr")).webkitLineClamp,
+          fontSize:getComputedStyle(e.shadowRoot.querySelector("section")).fontSize,
+          transition:getComputedStyle(l).transitionDuration,
+        })),
       }));
-      console.log("overlay",t,JSON.stringify(info));
-      assert.deepEqual(info.lines,[{src,zh}]);
-      if (process.env.CINEFR_SCREEN) await page.screenshot({path:path.join(process.env.CINEFR_SCREEN,"cue"+t+".png"),clip:{x:0,y:260,width:840,height:210}});
+      console.log("overlay",t.toFixed(2),JSON.stringify(info));
+      assert.equal(info.lines.length,1);
+      assert.equal(info.lines[0].src,src);
+      assert.equal(info.lines[0].zh,zh);
+      assert.equal(info.lines[0].who,null);
+      assert.equal(info.lines[0].clamp,"2");
+      assert.ok(info.lines[0].fontSize.endsWith("px") && parseFloat(info.lines[0].fontSize)>=14);
+      assert.ok(info.lines[0].transition==="0s" || info.lines[0].transition==="");
     }
     await ask("stop");
     assert.equal(await page.locator("video + div").count(),0);

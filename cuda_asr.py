@@ -48,14 +48,17 @@ def load_dlls():
 
 
 class CudaSpeech:
-    def __init__(self, variant):
+    def __init__(self, variant, compute_type="float16"):
         load_dlls()
         from faster_whisper import WhisperModel
+        if compute_type not in ("float16", "int8_float16", "int8"):
+            raise ValueError(f"不支持的 compute_type: {compute_type}")
         model_dir = BASE / "models" / ("cuda_" + variant)
         if not (model_dir / "model.bin").is_file():
-            raise RuntimeError(f"未安装 {variant} 模型，请运行 setup_cuda.cmd")
+            raise RuntimeError(f"未安装 {variant} 模型，请运行 setup_web.ps1 或 setup_cuda.cmd")
+        self.compute_type = compute_type
         self.model = WhisperModel(str(model_dir), device="cuda", device_index=0,
-                                  compute_type="float16", cpu_threads=3,
+                                  compute_type=compute_type, cpu_threads=3,
                                   local_files_only=True, num_workers=1)
 
     def decode(self, audio, context=(), beams=1, lang="fr"):

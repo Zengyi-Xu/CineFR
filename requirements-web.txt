@@ -1,0 +1,8 @@
+openvino-genai==2026.5.1.0
+openvino-tokenizers==2026.5.1.0
+openvino==2026.5.1
+openvino-telemetry==2026.5.1
+PyAudioWPatch==0.2.12.9
+webrtcvad-wheels==2.0.14.post1
+numpy==2.5.5
+av==19.1.0

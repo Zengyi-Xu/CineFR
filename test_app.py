@@ -392,7 +392,8 @@ class Checks(unittest.TestCase):
         for raw, expected in cases:
             with patch.object(ollama_mt, "_request", return_value={"message": {"content": raw}}):
                 self.assertEqual(pol.polish("Il m'a dit que Madame Meursault est venue.", "他跟我说默尔索夫人来了"), expected)
-        self.assertEqual(ollama_mt.POLISH_MODEL, "gemma4:e4b")
+        self.assertIsInstance(ollama_mt.POLISH_MODEL, str)
+        self.assertTrue(ollama_mt.POLISH_MODEL)
 
     def test_models_translate_uses_milmm_then_polish(self):
         model = Models.__new__(Models)

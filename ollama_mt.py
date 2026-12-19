@@ -1,4 +1,5 @@
-"""Ollama MiLMMT translation (raw prompt) and Gemma 4 subtitle polishing on local GPUs."""
+"""Ollama draft translation (MiLMMT or TranslateGemma) and Gemma 4 subtitle polishing."""
+import ctypes
 import http.client
 import json
 import os
@@ -7,8 +8,19 @@ import re
 import subprocess
 import time
 
-MODEL = os.environ.get("CINEFR_OLLAMA_MODEL", "hf.co/mradermacher/MiLMMT-46-12B-v1.0-GGUF:Q4_K_M")
-POLISH_MODEL = os.environ.get("CINEFR_OLLAMA_POLISH_MODEL", "gemma4:e4b")
+if os.name == "nt":
+    try:
+        _s32 = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
+        for _dll in ("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll"):
+            ctypes.WinDLL(str(_s32 / _dll))
+    except OSError:
+        pass
+
+import hw_profile
+import runtime_fix
+
+MODEL = os.environ.get("CINEFR_OLLAMA_MODEL", hw_profile.MILMMT_MODEL)
+POLISH_MODEL = hw_profile.polish_model()
 POLISH_CTX = int(os.environ.get("CINEFR_POLISH_CTX", "32768"))
 HISTORY_PAIRS = 8
 MAIN_PORT = 11434
@@ -26,6 +38,7 @@ SRC_NAMES = {
     "zh": "Chinese (Simplified)",
 }
 TARGET_NAME = SRC_NAMES["zh"]
+SRC_CODES = {"fr": "fr", "en": "en", "es": "es", "pt": "pt", "it": "it", "ru": "ru", "ja": "ja", "ko": "ko"}
 OLLAMA_EXE = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Ollama/ollama.exe"
 
 
@@ -101,60 +114,143 @@ def _spawn_serve(port, extra_env, log_name, timeout=45):
     raise RuntimeError(f"Ollama({port}) 启动超时，详见 cache/{log_name}")
 
 
+def _check_runtime_safe():
+    try:
+        res = runtime_fix.ensure_ollama_runtime()
+        if res.get("patched"):
+            print(f"已自动修复 Ollama MSVC 运行库 DLL：{len(res['patched'])} 个文件", flush=True)
+        if res.get("locked"):
+            print("部分 Ollama DLL 被运行中的进程占用，完全退出 Ollama 后重启桥接可完成替换", flush=True)
+    except Exception as exc:
+        print(f"Ollama DLL 自检跳过：{str(exc)[:120]}", flush=True)
+
+
 def ensure_main_server(port=MAIN_PORT):
+    _check_runtime_safe()
     if not _is_up(port):
         _spawn_serve(port, {"OLLAMA_KV_CACHE_TYPE": "q4_0", "OLLAMA_FLASH_ATTENTION": "true"}, "ollama-main.log")
 
 
-def ensure_polish_server(port=POLISH_PORT):
+def _polish_spawn_env(backend):
+    base = {
+        "CUDA_VISIBLE_DEVICES": "-1",
+        "OLLAMA_KV_CACHE_TYPE": "q4_0",
+        "OLLAMA_FLASH_ATTENTION": "true",
+        "OLLAMA_NUM_PARALLEL": "1",
+        "OLLAMA_CONTEXT_LENGTH": str(POLISH_CTX),
+        "OLLAMA_KEEP_ALIVE": "5m",
+        "OLLAMA_MAX_LOADED_MODELS": "1",
+    }
+    if backend == "vulkan":
+        idx = os.environ.get("CINEFR_GGML_VK_DEVICE")
+        if idx is None:
+            vidx = hw_profile.vulkan_igpu_index()
+            idx = str(vidx) if vidx is not None else "0"
+        base.update({"OLLAMA_LLM_LIBRARY": "vulkan", "OLLAMA_VULKAN": "1", "OLLAMA_IGPU_ENABLE": "1",
+                     "GGML_VK_VISIBLE_DEVICES": str(idx)})
+    else:
+        base["OLLAMA_LLM_LIBRARY"] = "cpu"
+        base["OLLAMA_VULKAN"] = "0"
+    return base
+
+
+def ensure_polish_server(port=POLISH_PORT, backend=None):
+    _check_runtime_safe()
+    if backend is None:
+        backend = "vulkan" if (hw_profile.vulkan_igpu_index() is not None
+                               or os.environ.get("CINEFR_GGML_VK_DEVICE") is not None) else "cpu"
     if not _is_up(port):
-        _spawn_serve(port, {
-            "CUDA_VISIBLE_DEVICES": "-1",
-            "OLLAMA_LLM_LIBRARY": "vulkan",
-            "OLLAMA_VULKAN": "1",
-            "OLLAMA_IGPU_ENABLE": "1",
-            "GGML_VK_VISIBLE_DEVICES": "0",
-            "OLLAMA_KV_CACHE_TYPE": "q4_0",
-            "OLLAMA_FLASH_ATTENTION": "true",
-            "OLLAMA_NUM_PARALLEL": "1",
-            "OLLAMA_CONTEXT_LENGTH": str(POLISH_CTX),
-            "OLLAMA_KEEP_ALIVE": "5m",
-            "OLLAMA_MAX_LOADED_MODELS": "1",
-        }, "ollama-polish.log")
+        _spawn_serve(port, _polish_spawn_env(backend), "ollama-polish.log")
+        return backend
+    return "running"
+
+
+def _restart_polish_server(port, backend):
+    if os.name == "nt":
+        try:
+            out = subprocess.check_output(["netstat", "-ano"], text=True, timeout=10,
+                                          creationflags=subprocess.CREATE_NO_WINDOW)
+            for line in out.splitlines():
+                parts = line.split()
+                if len(parts) >= 5 and parts[1].endswith(f":{port}") and parts[3].upper() == "LISTENING":
+                    subprocess.run(["taskkill", "/PID", parts[-1], "/F"],
+                                   capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline and _is_up(port):
+        time.sleep(0.3)
+    ensure_polish_server(port, backend=backend)
+
+
+def translategemma_prompt(text, lang="fr"):
+    src = SRC_NAMES.get(lang, SRC_NAMES["fr"])
+    code = SRC_CODES.get(lang, "fr")
+    return (
+        f"You are a professional {src} ({code}) to {TARGET_NAME} (zh-Hans) translator. "
+        f"Your goal is to accurately convey the meaning and nuances of the original {src} text while "
+        f"adhering to {TARGET_NAME} grammar, vocabulary, and cultural sensitivities.\n"
+        f"Produce only the {TARGET_NAME} translation, without any additional explanations or commentary. "
+        f"Please translate the following {src} text into {TARGET_NAME}:\n\n\n{text}"
+    )
 
 
 class MiLMMTranslator:
-    """Pure per-line translation using MiLMMT's exact official raw completion prompt."""
+    """Per-line draft translation: MiLMMT raw completion, or TranslateGemma official prompt."""
 
-    def __init__(self, port=MAIN_PORT, model=MODEL):
-        self.port, self.model = port, model
+    def __init__(self, port=MAIN_PORT, model=None, num_ctx=None, num_gpu=None):
+        prof = hw_profile.get_profile()
+        self.port = port
+        self.model = model or prof.mt_model
+        self.num_ctx = int(num_ctx or prof.mt_num_ctx)
+        self.num_gpu = prof.mt_num_gpu if num_gpu is None else num_gpu
         ensure_main_server(port)
-        _request(port, "/api/generate", {
-            "model": model, "prompt": "Translate this from French to Chinese (Simplified):\nFrench: Bonjour\nChinese (Simplified):",
-            "raw": True, "stream": False, "keep_alive": "5m",
-            "options": {"temperature": 0, "top_k": 1, "num_predict": 16, "num_ctx": 2048},
-        }, timeout=90)
+        self.translate("Bonjour, comment allez-vous ?", lang="fr")
+
+    @property
+    def style(self):
+        return hw_profile.mt_style(self.model)
+
+    def _options(self, extra_stop):
+        opt = {"temperature": 0, "num_predict": 224,
+               "num_ctx": int(getattr(self, "num_ctx", None) or 2048), "stop": extra_stop}
+        if self.style == "milmmt":
+            opt["top_k"] = 1
+        if getattr(self, "num_gpu", None) is not None:
+            opt["num_gpu"] = self.num_gpu
+        return opt
 
     def translate(self, text, previous="", story="", lang="fr"):
         src = SRC_NAMES.get(lang, SRC_NAMES["fr"])
         text = str(text or "").strip()
         if not text:
             return ""
-        prompt = f"Translate this from {src} to {TARGET_NAME}:\n{src}: {text}\n{TARGET_NAME}:"
-        data = _request(self.port, "/api/generate", {
-            "model": self.model, "prompt": prompt, "raw": True, "stream": False, "keep_alive": "5m",
-            "options": {
-                "temperature": 0, "top_k": 1, "num_predict": 128, "num_ctx": 2048,
-                "stop": ["\nTranslate this from", f"\n{src}:"],
-            },
-        }, timeout=60)
+        style = self.style
+        if style == "translategemma":
+            prompt = translategemma_prompt(text, lang)
+            payload = {
+                "model": self.model, "prompt": prompt, "stream": False, "keep_alive": "5m",
+                "options": self._options(["<end_of_turn>"]),
+            }
+        else:
+            prompt = f"Translate this from {src} to {TARGET_NAME}:\n{src}: {text}\n{TARGET_NAME}:"
+            payload = {
+                "model": self.model, "prompt": prompt, "raw": True, "stream": False, "keep_alive": "5m",
+                "options": self._options(["\nTranslate this from", f"\n{src}:"]),
+            }
+        data = _request(self.port, "/api/generate", payload, timeout=90)
+        if data.get("done_reason") == "length":
+            raise RuntimeError("初译输出达到长度上限被截断，已跳过该残句")
         out = str(data.get("response") or "").strip()
+        out = out.replace("<end_of_turn>", "").strip()
         out = re.sub(rf"^(?:{re.escape(TARGET_NAME)}|Chinese|中文(?:简体)?)\s*[：:]\s*", "", out).strip()
         lines = [line.strip() for line in out.splitlines()
                  if line.strip() and not line.startswith("Translate this from") and not line.strip().startswith(src + ":")]
         out = re.sub(r"\s+", " ", " ".join(lines)).strip()
-        if not out or len(out) > max(60, len(text) * 3) or "<|" in out or "Translate this from" in out:
-            raise RuntimeError(f"MiLMMT 返回异常译文: {out[:80]!r}")
+        limit = max(60, len(text) * (4 if style == "translategemma" else 3))
+        if (not out or len(out) > limit or "<|" in out or "<start_of_turn>" in out
+                or "Translate this from" in out or "You are a professional" in out):
+            raise RuntimeError(f"初译模型返回异常译文: {out[:80]!r}")
         return out
 
     def close(self):
@@ -209,10 +305,18 @@ def relevant_story(story, text, brief_limit=180, max_terms=8, lang=None):
 class QwenPolisher:
     """Instruction-following subtitle polish (default Gemma 4 E4B) on the Intel Vulkan Ollama instance."""
 
-    def __init__(self, port=POLISH_PORT, model=POLISH_MODEL):
-        self.port, self.model = port, model
-        ensure_polish_server(port)
-        self.polish("Bonjour.", "你好。", "", "", "fr", warm=True)
+    def __init__(self, port=POLISH_PORT, model=None):
+        self.port = port
+        self.model = model or hw_profile.polish_model()
+        backend = ensure_polish_server(port)
+        try:
+            self.polish("Bonjour.", "你好。", "", "", "fr", warm=True)
+        except Exception:
+            if backend == "running":
+                raise
+            print(f"润色在 {backend} 后端启动失败，回退到 CPU 后端重试", flush=True)
+            _restart_polish_server(port, "cpu")
+            self.polish("Bonjour.", "你好。", "", "", "fr", warm=True)
 
     def polish(self, text, draft, previous="", story="", lang="fr", warm=False, history_pairs=None):
         draft = str(draft or "").strip()
@@ -253,8 +357,12 @@ class QwenPolisher:
                 "messages": [{"role": "system", "content": system},
                              {"role": "user", "content": "\n".join(parts)}],
                 "think": False, "stream": False, "keep_alive": "5m",
-                "options": {"temperature": 0.1, "num_predict": 128, "num_ctx": POLISH_CTX, "presence_penalty": 0},
+                "options": {"temperature": 0.1, "num_predict": 256, "num_ctx": POLISH_CTX, "presence_penalty": 0},
             }, timeout=120 if warm else 30)
+            if data.get("done_reason") == "length":
+                if not warm:
+                    print("Polish output hit num_predict cap, keeping draft", flush=True)
+                return draft
             out = str((data.get("message") or {}).get("content") or "").strip()
             out = out.replace("```", "").strip()
             if out.startswith("“") and out.endswith("”") and out.count("“") == 1 and out.count("”") == 1:

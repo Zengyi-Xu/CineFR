@@ -2,18 +2,25 @@
   "schema": "cinefr.story.v1",
   "id": "letranger",
   "label": "L’Étranger · 局外人",
+  "status": "draft_from_public_references",
   "language": "fr",
+  "spoiler_level": "full_novel",
   "titles": {
     "original": "L’Étranger",
     "zh_mainland": "局外人",
-    "other_zh": [
-      "异乡人（台译）"
-    ],
-    "related_adaptations_zh": [
-      "局外人（1967，电影，Luchino Visconti 维斯康蒂）",
-      "局外人（2001，电影）"
-    ]
+    "other_zh": ["异乡人（台译）"],
+    "related_adaptations_zh": ["局外人（1967，电影，Luchino Visconti 维斯康蒂）", "局外人（2001，电影）"]
   },
+  "creators": {
+    "author": "Albert Camus",
+    "author_zh": "阿尔贝·加缪",
+    "published": "1942",
+    "publisher": "Gallimard (NRF)"
+  },
+  "genre": ["roman philosophique", "absurde", "littérature française"],
+  "premise_zh": "法国哲学小说，加缪“荒诞”系列代表作，1942年出版，分两部。叙述者默尔索是法属阿尔及尔一家小公司的职员；小说以“今天，妈妈死了”开篇。他在母亲葬礼上没有流泪，回到阿尔及尔后与女友玛丽·卡多娜游泳看喜剧，又替邻居雷蒙·桑泰斯写了一封羞辱其情妇的信。一次海滩冲突中，默尔索开枪打死一名阿拉伯人，被判死刑。审判的真正焦点不是杀人，而是他在母亲葬礼上的表现。",
+  "brief_zh": "《局外人》（L’Étranger，1942），阿尔贝·加缪的法国哲学小说，故事发生在法属阿尔及利亚的阿尔及尔（Alger）与马朗戈（Marengo）。叙述者默尔索（Meursault，常译默尔索，又译莫尔索）在养老院参加母亲葬礼，全程情绪淡漠；回到阿尔及尔后与旧同事玛丽·卡多娜（Marie Cardona）交往，邻居雷蒙·桑泰斯（Raymond Sintès）请他代写书信、卷入与其情妇（摩尔女人 la Mauresque）的纠纷，养老院老邻居萨拉马诺（Salamano）终日与狗为伴。雷蒙情妇的兄弟等阿拉伯人跟踪寻衅，默尔索在海滩上连开五枪打死其中一人（小说始终未给其名，只称 l’Arabe）。第二部写监狱与审判：预审法官（juge d’instruction）、辩护律师与代理检察长（avocat général）轮番登场，塞莱斯特（Céleste）、马松（Masson）、艾玛纽埃尔（Emmanuel）、佩雷兹（Perez）等出庭作证，法庭最终依据默尔索在葬礼上的表现判处死刑。临刑前默尔索拒绝神父（aumônier），在狱中爆发独白，承认世界温柔的冷漠。",
+  "brief_fr": "L’Étranger (1942), roman philosophique d’Albert Camus en deux parties. Meursault, employé de bureau à Alger, assiste sans pleurer aux funérailles de sa mère à l’asile de Marengo, puis fréquente Marie Cardona, écrit une lettre pour son voisin Raymond Sintès, et tue un homme sur la plage. Jugé par la cour d’assises, il est condamné à mort moins pour le meurtre que pour son attitude lors des funérailles. En prison, il repousse l’aumônier avant son exécution.",
   "name_map": {
     "Meursault": "默尔索",
     "Monsieur Meursault": "默尔索先生",
@@ -44,8 +51,56 @@
     "la guillotine": "断头台",
     "maman": "妈妈"
   },
-  "brief_zh": "故事由生活在阿尔及尔的默尔索以第一人称讲述。他叙述母亲的葬礼、日常交往和审判时，语气简短克制。",
+  "characters": [
+    {"fr": "Meursault", "zh": "默尔索", "role": "第一人称叙述者与主角；阿尔及尔小职员，情绪淡漠，对一切持旁观态度"},
+    {"fr": "Marie Cardona", "zh": "玛丽·卡多娜", "role": "默尔索的女友；原是他办公室的女打字员，喜欢游泳和看喜剧"},
+    {"fr": "Raymond Sintès", "zh": "雷蒙·桑泰斯", "role": "默尔索的邻居； 仓库工人，殴打情妇并让默尔索代写羞辱她的信，间接引出海滩命案"},
+    {"fr": "Salamano", "zh": "萨拉马诺", "role": "默尔索同楼的老人；终日打骂又离不开自己的狗，狗丢失后怅然若失"},
+    {"fr": "Masson", "zh": "马松", "role": "雷蒙的朋友；在阿尔及尔附近海滨有度假木屋，命案当天与默尔索、雷蒙同行"},
+    {"fr": "Emmanuel", "zh": "艾玛纽埃尔", "role": "默尔索在公司的好友与同事"},
+    {"fr": "Céleste", "zh": "塞莱斯特", "role": "默尔索常去的餐馆老板；庭审时出庭为默尔索作证"},
+    {"fr": "Perez", "zh": "佩雷兹", "role": "默尔索母亲在养老院的旧友；葬礼上唯一同行送葬的老人"},
+    {"fr": "le concierge", "zh": "养老院门房", "role": "养老院看门人；葬礼前夜陪默尔索喝咖啡、抽烟"},
+    {"fr": "la Mauresque", "zh": "摩尔女人", "role": "雷蒙的情妇；遭雷蒙殴打后其兄弟寻仇，引发海滩冲突"},
+    {"fr": "l’Arabe", "zh": "阿拉伯人", "role": "被默尔索枪杀的人；小说始终未提其名，只以 l’Arabe 相称"},
+    {"fr": "le juge d’instruction", "zh": "预审法官", "role": "预审阶段主持讯问的法官；拿十字架逼默尔索忏悔"},
+    {"fr": "l’avocat général", "zh": "代理检察长", "role": "庭审公诉方；以默尔索葬礼上的表现论证其人性缺失"},
+    {"fr": "l’aumônier", "zh": "监狱神父", "role": "行刑前探视默尔索的神父；被默尔索怒斥并拒绝忏悔"}
+  ],
+  "world_terms": [
+    {"fr": "Alger", "zh": "阿尔及尔", "note": "小说发生地，当时的法属阿尔及利亚首府"},
+    {"fr": "Marengo", "zh": "马朗戈", "note": "距阿尔及尔约八十公里的村庄，默尔索母亲所在的养老院所在地"},
+    {"fr": "l’asile de vieillards", "zh": "养老院", "note": "默尔索母亲去世与下葬的地方"},
+    {"fr": "la cour d’assises", "zh": "重罪法庭"},
+    {"fr": "le juge d’instruction", "zh": "预审法官"},
+    {"fr": "l’avocat général", "zh": "代理检察长"},
+    {"fr": "la guillotine", "zh": "断头台"},
+    {"fr": "l’absurde", "zh": "荒诞", "note": "加缪哲学核心概念：人对意义的渴求与世界沉默之间的对峙"}
+  ],
+  "volumes": [
+    {
+      "number": 1,
+      "fr_title": "L’Étranger",
+      "zh_title": "局外人",
+      "parts_fr": ["Première partie", "Deuxième partie"],
+      "summary_zh": "第一部：默尔索赴马朗戈养老院料理母亲后事，葬礼上未落泪；回阿尔及尔后与玛丽交往，替邻居雷蒙写羞辱其情妇的信；三人在马松的海滨木屋度假时与阿拉伯人冲突，默尔索在烈日下的海滩开枪打死一人。第二部：默尔索被捕受审，法庭以他在葬礼上的冷漠而非杀人本身定罪，判处死刑；临刑前他拒绝神父，领悟世界的温柔冷漠。"
+    }
+  ],
   "sources": [
-    "https://fr.wikipedia.org/wiki/L%E2%80%99%C3%89tranger"
+    {
+      "title": "Wikipédia — L’Étranger",
+      "url": "https://fr.wikipedia.org/wiki/L%E2%80%99%C3%89tranger",
+      "usage": "作者、出版信息、两部结构、人物与法庭用语核对"
+    },
+    {
+      "title": "《局外人》中文版公开资料与通行中译本（柳鸣九等译本）",
+      "usage": "中文译名参考：局外人、默尔索/莫尔索、玛丽·卡多娜、雷蒙、萨拉马诺、塞莱斯特、马朗戈、阿尔及尔、重罪法庭、预审法官、代理检察长等"
+    }
+  ],
+  "caveats": [
+    "本卡面向法语字幕/配音翻译，name_map 键以法文原文写法为准；原作即法语小说。",
+    "中文译名各版本差异较大（默尔索/莫尔索、卡多娜/卡多那、萨拉马诺/萨拉玛诺、艾玛纽埃尔/埃马纽埃尔）；本卡选定通行写法并在 name_map 固定，不代表唯一官方译本。",
+    "小说中被杀的阿拉伯人始终没有名字，只称 l’Arabe；翻译时应保持原作的这一指称，勿擅自音译命名。",
+    "卡覆盖全书含结局剧透；如观看 1967 维斯康蒂电影等改编，情节顺序与人物称谓可能与原著有出入，可按实际对白增补别名键。"
   ]
 }

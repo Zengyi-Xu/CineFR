@@ -28,6 +28,7 @@ from engine import Models, clean_transcript, remove_overlap
 from french import normalize_idiom, key
 from languages import valid_lang, end_punct, comma_punct
 import ollama_mt
+import hw_profile
 import auto_cards
 import story_cards
 
@@ -396,7 +397,7 @@ def worker():
         elif not engine:
             state = "正在加载本机模型"
             try:
-                engine = Models("AUTO", enhanced=False, prefer_large=True)
+                engine = Models("AUTO", enhanced=False, prefer_large=hw_profile.get_profile().prefer_large)
                 state = engine.description()
             except Exception as exc:
                 state = "加载失败"
